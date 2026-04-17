@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 class Project {
     private PDO $pdo;
@@ -7,7 +7,7 @@ class Project {
     {
         $this->pdo = Database::getConnection();
     }
-    
+
     public function getAll(): array
     {
         $stmt = $this->pdo->query("SELECT * FROM projects");
@@ -52,12 +52,13 @@ class Project {
 
     public function create(array $data): bool
     {
-        $sql = "INSERT INTO projects (title, status, description, progress)
-                VALUES (:title, :status, :description, :progress)";
+        $sql = "INSERT INTO projects (user_id, title, status, description, progress)
+                VALUES (:user_id, :title, :status, :description, :progress)";
 
         $stmt = $this->pdo->prepare($sql);
 
         return $stmt->execute([
+            'user_id' => $data['user_id'],
             'title' => $data['title'],
             'status' => $data['status'],
             'description' => $data['description'],

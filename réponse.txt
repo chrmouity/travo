@@ -1,0 +1,106 @@
+TP Travo - Workflow de validation des décisions
+==============================================
+
+Travail ajouté au projet
+------------------------
+1. Nouveau module métier "décisions" relié aux chantiers.
+2. Workflow contrôlé avec 5 états :
+   - draft
+   - pending
+   - approved
+   - rejected
+   - cancelled
+3. Transitions autorisées uniquement :
+   - draft -> pending / cancelled
+   - pending -> approved / rejected / cancelled
+   - rejected -> draft
+   - approved -> aucune
+   - cancelled -> aucune
+4. Historisation obligatoire de chaque transition dans decision_logs.
+5. Transaction SQL pour garantir qu'un changement d'état et son log sont inséparables.
+6. Contrôle d'accès : un utilisateur ne peut agir que sur les décisions des projets qui lui appartiennent.
+7. Une décision approuvée est figée : plus de modification de contenu, plus de transition.
+8. Pas de suppression physique exposée pour les décisions : l'abandon passe par l'état cancelled.
+
+Fichiers ajoutés
+----------------
+- app/Controllers/DecisionController.php
+- app/Models/Decision.php
+- app/Models/DecisionLog.php
+- app/Services/DecisionWorkflowService.php
+- app/Views/decisions/index.php
+- app/Views/decisions/create.php
+- app/Views/decisions/edit.php
+- app/Views/decisions/show.php
+
+Fichiers modifiés
+-----------------
+- config/routes.php
+- app/Core/Autoloader.php
+- app/Core/Validator.php
+- app/Controllers/ProjectController.php
+- app/Controllers/MediaController.php
+- app/Models/Project.php
+- app/Views/projects/index.php
+- app/Views/projects/show.php
+- app/Views/layouts/header.php
+- database/schema.sql
+
+Schéma logique simplifié
+------------------------
+users (1) ---- (n) projects
+projects (1) -- (n) decisions
+users (1) ---- (n) decisions
+users (1) ---- (n) decision_logs
+
+Workflow métier
+---------------
+[draft]
+  |--> [pending]
+  |--> [cancelled]
+
+[pending]
+  |--> [approved]
+  |--> [rejected]
+  |--> [cancelled]
+
+[rejected]
+  |--> [draft]
+
+[approved]  -> fin
+[cancelled] -> fin
+
+Choix d'architecture
+--------------------
+- Le contrôleur HTTP gère l'entrée/sortie web.
+- Le service DecisionWorkflowService centralise les règles métier et les transitions.
+- Les modèles Decision et DecisionLog gèrent la persistance.
+- Les droits sont contrôlés par jointure avec projects.user_id pour empêcher tout contournement.
+- Les logs sont créés dans la même transaction que la transition pour respecter la consigne métier.
+
+Corrections annexes apportées au projet existant
+------------------------------------------------
+- Correction de la création de projet : user_id est maintenant bien enregistré.
+- Correction de la redirection d'édition projet.
+- Correction de la suppression des médias : route ajoutée + méthode corrigée.
+- Ajout d'un vrai formulaire d'upload de documents PDF.
+- Sécurisation basique de plusieurs affichages avec htmlspecialchars().
+- Amélioration de l'affichage des messages flash multilignes.
+
+Routes principales ajoutées
+---------------------------
+- GET  /projects/{id}/decisions
+- GET  /projects/{id}/decisions/create
+- POST /projects/{id}/decisions/store
+- GET  /decisions/{id}
+- GET  /decisions/{id}/edit
+- POST /decisions/{id}/update
+- POST /decisions/{id}/transition
+
+Points importants pour la démonstration orale
+---------------------------------------------
+- Pourquoi un simple CRUD ne suffisait pas : car toutes les transitions ne sont pas autorisées.
+- Pourquoi un service métier a été créé : pour éviter d'éparpiller les règles dans les contrôleurs.
+- Pourquoi la transaction est essentielle : ne jamais changer le statut sans log associé.
+- Pourquoi une décision approuvée est figée : règle métier explicite du sujet.
+- Pourquoi les boutons visibles dépendent du statut : l'interface reflète exactement les actions autorisées.

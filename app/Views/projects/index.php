@@ -23,11 +23,11 @@
             <article class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-xl">
                 <div class="mb-4 flex items-start justify-between gap-4">
                     <h2 class="text-xl font-bold text-slate-900">
-                        <?php echo $project['title']; ?>
+                        <?php echo htmlspecialchars($project['title']); ?>
                     </h2>
 
                     <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                        <?php echo $project['status']; ?>
+                        <?php echo htmlspecialchars($project['status']); ?>
                     </span>
                 </div>
 

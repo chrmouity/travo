@@ -18,6 +18,15 @@ $router->get('/projects/{id}/updates', [UpdateController::class, 'index']);
 $router->get('/projects/{id}/updates/create', [UpdateController::class, 'create']);
 $router->post('/projects/{id}/updates/store', [UpdateController::class, 'store']);
 
+
+$router->get('/projects/{id}/decisions', [DecisionController::class, 'index']);
+$router->get('/projects/{id}/decisions/create', [DecisionController::class, 'create']);
+$router->post('/projects/{id}/decisions/store', [DecisionController::class, 'store']);
+$router->get('/decisions/{id}', [DecisionController::class, 'show']);
+$router->get('/decisions/{id}/edit', [DecisionController::class, 'edit']);
+$router->post('/decisions/{id}/update', [DecisionController::class, 'update']);
+$router->post('/decisions/{id}/transition', [DecisionController::class, 'transition']);
+
 // Routes pour la connexion et l'inscription
 $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
@@ -27,3 +36,4 @@ $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/account', [AuthController::class, 'account']);
 
 $router->post('/media/store', [MediaController::class, 'store']);
+$router->post('/media/{id}/delete', [MediaController::class, 'destroy']);

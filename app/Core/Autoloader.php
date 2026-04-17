@@ -9,6 +9,7 @@ class Autoloader
                 __DIR__, //Core
                 __DIR__ . '/../Controllers',
                 __DIR__ . '/../Models',
+                __DIR__ . '/../Services',
                 __DIR__ . '/../Helpers',
             ];
 

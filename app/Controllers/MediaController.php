@@ -42,7 +42,7 @@ class MediaController extends Controller
         };
 
         if (empty($allowedMimeTypes)) {
-            Notification::setFlash('error', 'On ne peux upload uniquement des photos ou des documents.');
+            Notification::setFlash('error', 'On ne peut uploader que des photos ou des documents.');
             $this->redirect('/projects/' . $entityId);
         }
 
@@ -79,15 +79,11 @@ class MediaController extends Controller
 
         $media = $this->mediaModel->findById((int) $id);
 
-        if (!$media) {
+        if (!$media || $media['entity_type'] !== 'project') {
             $this->notFound();
         }
 
-        if ($media['entity_type'] !== 'project') {
-            $this->notFound();
-        }
-
-        $project = $this->projectModel->findByIdForUser((int) $media['entity_id'], $userId);
+        $project = $this->projectModel->getByIdForUser((int) $media['entity_id'], $userId);
 
         if (!$project) {
             $this->notFound();
@@ -119,7 +115,6 @@ class MediaController extends Controller
         $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $storedName = uniqid('media_', true) . '.' . $extension;
 
-        
         $destinationPath = rtrim($destinationDir, '/') . '/' . $storedName;
         if (!move_uploaded_file($file['tmp_name'], $destinationPath)) {
             return null;

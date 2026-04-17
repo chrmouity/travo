@@ -46,7 +46,7 @@
 
             <div class="mb-6 rounded-2xl border px-5 py-4 shadow-sm <?php echo $flashClasses; ?>">
                 <p class="font-medium">
-                    <?php echo htmlspecialchars($flash['message']); ?>
+                    <?php echo nl2br(htmlspecialchars($flash['message'])); ?>
                 </p>
             </div>
         <?php endif; ?>
